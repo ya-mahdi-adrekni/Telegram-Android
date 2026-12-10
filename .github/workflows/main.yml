@@ -34,11 +34,13 @@ jobs:
       run: |
         chmod +x gradlew
         ./gradlew assembleRelease
-        # امضای فایل APK ساخته شده با کلید تستی
-        $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --out TMessagesProj/build/outputs/apk/release/Qoghnoos-signed.apk TMessagesProj/build/outputs/apk/release/*-unsigned.apk
+        echo "--- لیست فایل‌های ساخته شده: ---"
+        find TMessagesProj/build/outputs -name "*.apk"
+        # حالا از کل پوشه خروجی، فایل apk رو پیدا و امضا می‌کنیم
+        $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --out Qoghnoos-signed.apk $(find TMessagesProj/build/outputs -name "*.apk" | head -n 1)
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: Qoghnoos-Release-APK
-        path: "TMessagesProj/build/outputs/apk/release/Qoghnoos-signed.apk"
+        path: "Qoghnoos-signed.apk"
