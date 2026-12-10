@@ -26,13 +26,19 @@ jobs:
         yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
         echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-    - name: Build Standalone APK
+    - name: Generate Dummy Keystore
+      run: |
+        keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+    - name: Build Release APK
       run: |
         chmod +x gradlew
-        ./gradlew assembleStandalone
+        ./gradlew assembleRelease
+        # امضای فایل APK ساخته شده با کلید تستی
+        $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --out TMessagesProj/build/outputs/apk/release/Qoghnoos-signed.apk TMessagesProj/build/outputs/apk/release/*-unsigned.apk
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
-        name: Qoghnoos-Standalone-APK
-        path: "TMessagesProj/build/outputs/apk/standalone/*.apk"
+        name: Qoghnoos-Release-APK
+        path: "TMessagesProj/build/outputs/apk/release/Qoghnoos-signed.apk"
