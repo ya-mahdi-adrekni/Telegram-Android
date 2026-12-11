@@ -34,13 +34,16 @@ jobs:
       run: |
         chmod +x gradlew
         ./gradlew assembleRelease
-        echo "--- لیست فایل‌های ساخته شده: ---"
-        find TMessagesProj/build/outputs -name "*.apk"
-        # حالا از کل پوشه خروجی، فایل apk رو پیدا و امضا می‌کنیم
-        $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --out Qoghnoos-signed.apk $(find TMessagesProj/build/outputs -name "*.apk" | head -n 1)
+        
+        echo "--- پیدا کردن فایل APK ساخته شده ---"
+        APK_PATH=$(find TMessagesProj/build/outputs/apk/release -name "*.apk" | head -n 1)
+        echo "فایل پیدا شده در مسیر: $APK_PATH"
+        
+        # امضای فایل
+        $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks debug.keystore --ks-pass pass:android --out Qoghnoos.apk "$APK_PATH"
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: Qoghnoos-Release-APK
-        path: "Qoghnoos-signed.apk"
+        path: "Qoghnoos.apk"
